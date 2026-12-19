@@ -1,0 +1,16 @@
+{
+  "name": "nitro-drive-3d",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Nitro Drive 3D Android app",
+  "scripts": {
+    "build:android": "cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "6.2.0",
+    "@capacitor/core": "6.2.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "6.2.0"
+  }
+}

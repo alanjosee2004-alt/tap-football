@@ -1,0 +1,9 @@
+{
+  "appId": "com.murickassery.nitrodrive",
+  "appName": "Nitro Drive 3D",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "android": {
+    "allowMixedContent": false
+  }
+}
