@@ -1,8 +1,8 @@
 {
-  "name": "nitro-drive-3d",
+  "name": "tap-football",
   "version": "1.0.0",
   "private": true,
-  "description": "Nitro Drive 3D Android app",
+  "description": "Tap Football Android app",
   "scripts": {
     "build:android": "cap sync android"
   },
