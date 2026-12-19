@@ -33,12 +33,20 @@ jobs:
       - name: Force landscape mode
         run: |
           perl -0777 -i -pe 's/(<activity[^>]*android:name="\.MainActivity")/$1 android:screenOrientation="landscape"/s' android/app/src/main/AndroidManifest.xml
+          echo "----- AndroidManifest.xml -----"
           cat android/app/src/main/AndroidManifest.xml
+
       - name: Hide status bar and navigation bar
         run: |
-          mkdir -p android/app/src/main/java/com/moonlax/tapfootball
-          cat > android/app/src/main/java/com/moonlax/tapfootball/MainActivity.java <<'JAVA'
-          package com.moonlax.tapfootball;
+          echo "Finding MainActivity.java..."
+          find android/app/src/main/java -name "MainActivity.java"
+
+          for FILE in $(find android/app/src/main/java -name "MainActivity.java"); do
+            PKG=$(grep -m1 "^package" "$FILE" | sed 's/package //;s/;//' | tr -d '\r')
+            echo "Replacing $FILE with package $PKG"
+
+            cat > "$FILE" <<JAVA
+          package $PKG;
 
           import android.os.Build;
           import android.os.Bundle;
@@ -58,64 +66,12 @@ jobs:
               }
 
               @Override
+              protected void onResume() {
+                  super.onResume();
+                  hideSystemBars();
+              }
+
+              @Override
               public void onWindowFocusChanged(boolean hasFocus) {
                   super.onWindowFocusChanged(hasFocus);
                   if (hasFocus) {
-                      hideSystemBars();
-                  }
-              }
-
-              private void hideSystemBars() {
-                  Window window = getWindow();
-
-                  // Use full screen including notch area
-                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                      WindowManager.LayoutParams params = window.getAttributes();
-                      params.layoutInDisplayCutoutMode =
-                          WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
-                      window.setAttributes(params);
-                  }
-
-                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                      window.setDecorFitsSystemWindows(false);
-                      WindowInsetsController controller = window.getInsetsController();
-                      if (controller != null) {
-                          controller.hide(
-                              WindowInsets.Type.statusBars() |
-                              WindowInsets.Type.navigationBars()
-                          );
-                          controller.setSystemBarsBehavior(
-                              WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
-                          );
-                      }
-                  } else {
-                      View decorView = window.getDecorView();
-                      decorView.setSystemUiVisibility(
-                          View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
-                          | View.SYSTEM_UI_FLAG_FULLSCREEN
-                          | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
-                          | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
-                          | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
-                          | View.SYSTEM_UI_FLAG_LAYOUT_STABLE
-                      );
-                  }
-              }
-          }
-          JAVA
-          cat android/app/src/main/java/com/moonlax/tapfootball/MainActivity.java
-
-      - name: Sync Capacitor
-        run: npx cap sync android
-
-
-      - name: Build Debug APK
-        run: |
-          cd android
-          chmod +x gradlew
-          ./gradlew assembleDebug
-
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: Tap-Football-APK
-          path: android/app/build/outputs/apk/debug/app-debug.apk
