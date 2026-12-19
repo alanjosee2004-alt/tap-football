@@ -35,6 +35,22 @@ jobs:
           perl -0777 -i -pe 's/(<activity[^>]*android:name="\.MainActivity")/$1 android:screenOrientation="landscape"/s' android/app/src/main/AndroidManifest.xml
           cat android/app/src/main/AndroidManifest.xml
 
-      - name: Hide status bar and navigation bar
+      - name: Hide status bar
         run: |
-          echo "Finding MainActivity
+          cp native/MainActivity.java android/app/src/main/java/com/moonlax/tapfootball/MainActivity.java
+          cat android/app/src/main/java/com/moonlax/tapfootball/MainActivity.java
+
+      - name: Sync Capacitor
+        run: npx cap sync android
+
+      - name: Build Debug APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Tap-Football-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
